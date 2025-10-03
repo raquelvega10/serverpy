@@ -1,0 +1,39 @@
+name: Run Selenium Headless Script
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:  # para ejecutar manualmente
+
+jobs:
+  selenium-job:
+    runs-on: ubuntu-latest
+    steps:
+      # 1️⃣ Clonar el repositorio
+      - uses: actions/checkout@v4
+
+      # 2️⃣ Configurar Python
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      # 3️⃣ Instalar dependencias de Python
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # 4️⃣ Instalar Chromium y Chromedriver
+      - name: Install Chromium & Chromedriver
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y chromium-browser chromium-chromedriver
+          echo "export CHROME_BIN=/usr/bin/chromium-browser" >> $GITHUB_ENV
+          echo "export CHROME_DRIVER=/usr/bin/chromedriver" >> $GITHUB_ENV
+
+      # 5️⃣ Ejecutar tu script Selenium
+      - name: Run Selenium Script
+        run: |
+          python your_script.py
